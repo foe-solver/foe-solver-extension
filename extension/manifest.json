@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAponyiUl6Vnus/keiaK9fNO2O6bkFF/DpGAEBv5538JReFuiKoW5cV7L321qPQ6wBuy8vgWCHNUhIFRL4nys1JU+jMeV/ALo74vthKwDLeadpPhVQ8aDHdmM6Nq/UW+DmNeuvl47ojYiKpYO+KE9lru+sLiBVLeA85XA6KxjUmwXlltzBRCp0PtUZnZNpHKFoMSH5KrvCDPNjAZ8Z6kroJK2HvmUWGTytBwCXHALTfaWDnXy6TybxggG3Bu+Cb5KH4fg5+nfTe5akzHO3j74YubUKo+BddycyDdqWd0qj2s2oLUZfyQ8DAp4wgOQbY3BYc7YZSXEuYfEudbXmEKXB7wIDAQAB",
+  "name": "__MSG_name__",
+  "description": "__MSG_description__",
+  "default_locale": "en",
+  "version": "1.0.0",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "alarms"],
+  "optional_permissions": ["notifications"],
+  "host_permissions": ["https://*.forgeofempires.com/*", "https://foesolver.com/*"],
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "__MSG_name__", "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" } },
+  "commands": {
+    "open-window": { "suggested_key": { "default": "Alt+K" }, "description": "__MSG_open__" }
+  },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [
+    {
+      "matches": ["https://*.forgeofempires.com/game*"],
+      "js": ["filter.js", "page.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://*.forgeofempires.com/game*"],
+      "js": ["relay.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://*.forgeofempires.com/game*"],
+      "js": ["window.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "externally_connectable": { "matches": ["https://foesolver.com/*"] }
+}

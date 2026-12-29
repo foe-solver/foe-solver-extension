@@ -1,0 +1,101 @@
+# The extension's own texts: the window over the game and its menu. The steps', the buildings' and the plan's are the page's
+# (server/web/locales): the build adds them.
+
+window-title = FoE Solver
+window-counting = Working out the harvest plan…
+window-due = Time to harvest
+window-done = { $done } of { $total } done
+window-wait = Harvest in { $left }
+window-wait-ready = Production is ready by { $at }
+window-wait-schedule = { $at }, by the strategy's schedule
+window-rest = The rest is ready by { $at }, in { $left }
+window-wait-until = Wait until { $at }, going up: { $what }
+window-wait-check = Check that it is built: { $what }
+window-wait-left = { $left } left to wait
+window-wait-for = Wait { $left }
+window-wait-over = It should be built by now
+window-wait-hint = Buildings start producing after construction only while the game is open: keep it open or be back by then.
+window-move-hint = These buildings are alike: move any of them from a dashed place to any place with a solid outline.
+window-remind-built = Remind me when it is built
+window-remind-harvest = Remind me of the harvest
+window-remind-set = Reminder: { $at }
+window-remind-drop = Cancel
+window-remind-refused = Chrome did not allow notifications. Press again and allow them.
+window-reminder-built = The construction is done
+window-reminder-built-how = You can go on with the harvest.
+window-reminder-harvest = Time to harvest
+window-reminder-harvest-how = The harvest in your quantum settlement is due.
+window-hours = { $h } h { $m } min
+window-hours-whole = { $h } h
+window-minutes = { $m } min
+window-no-steps = The plan has nothing to do in this harvest.
+window-map = The city after this step, the step's places lit
+window-city = The QA city
+window-colours = Colours on the plan
+window-back = Previous step (left arrow)
+window-next = Next step (right arrow)
+window-step-now = { $n ->
+    [one] Last step
+   *[other] { $n } steps left
+}
+window-step-first = First step
+window-step-done = ✓ Done
+window-step-ahead = Still ahead
+window-step-ahead-wait = Still ahead, { $left }
+window-to-now = To the current step
+window-forecast = Forecast for the season's end
+window-forecast-left = { $left } still to earn. { $strategy }
+window-ends = Until the season ends
+window-points = Points made
+window-qa = QA in stock
+window-qa-of = { $qa } of { $most }
+window-qa-hour = QA per hour
+window-qa-full = QA stock is full
+window-fights = Fights ahead
+window-donations = Donations ahead
+window-shards-got = Shards got
+window-shards-spent = Shards spent
+window-lost = No connection to the server. Showing the last plan, trying again.
+window-lost-first = No connection to the server, trying again.
+window-many = Too many windows with a plan are open: close one, and the plan will show here by itself.
+window-off = The extension is not connected
+window-off-how = Click the FoE Solver icon on Chrome's toolbar and choose “Agree and connect”.
+window-gone = The extension was updated
+window-gone-how = Reload the game's page (F5) and open this window again.
+window-need-reload = Reload the game's page
+window-need-reload-how = Press F5 on the game's tab, enter the quantum settlement and open this window again.
+window-need-enter = Enter the quantum settlement
+window-need-enter-how = If you are already there, leave it and come back: that reads the city anew.
+window-need-enter-later = The plan will be updated once you enter the settlement anew. If you are in the settlement, finish the step you began first.
+window-need-update = A newer version is needed
+window-need-update-how = Restart Chrome and it will install the update. Then open the game again.
+
+menu-off = The extension is not connected
+menu-changed = What the extension sends has changed
+# What is sent, told before it is agreed to: true to filter.js and to the site's guide/privacy.*.md. Changed in its meaning, it
+# raises AGREEMENT in config.js.
+menu-data = For the harvest plan and the forecast, a connected extension reads in the game and sends to foesolver.com, from each world where you open the quantum settlement:
+menu-data-city = the world’s address and name and the settlement itself: buildings, land, resources, boosts, the season
+menu-data-actions = what you do there and when
+menu-data-points = your own row of the guild’s ranking when you open it: points and actions spent
+menu-data-pass = the quantum pass when you open it: the championship’s points and the main lane’s rewards
+menu-data-not = Never sent: your main city, other players’ data, the game’s password and session.
+menu-data-failed = If a plan cannot be worked out, the city is kept for 30 days without your login: we look at it to find the cause.
+menu-data-more = All about the data on foesolver.com
+menu-agree = Agree and connect
+menu-agree-again = Agree and go on
+menu-no-game = Open Forge of Empires
+menu-no-game-how = The plan is shown over the game while it is open in this browser.
+menu-not-seen-how = The game was opened before the extension was on. Press F5 on its tab.
+menu-open = Show the plan over the game
+menu-is-open = The plan's window is already open.
+menu-hotkey = Or { $keys } on the game's tab
+menu-open-failed = The window did not open. Go to the game's tab, click it and try again.
+menu-read = City read: { $at }
+menu-not-read = The city is not read yet
+menu-disconnect = Disconnect
+menu-theme = Theme
+menu-theme-system = Theme: system
+menu-theme-light = Theme: light
+menu-theme-dark = Theme: dark
+menu-lang = Language

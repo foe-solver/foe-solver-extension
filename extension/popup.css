@@ -1,0 +1,16 @@
+/* The menu under the extension's icon. */
+body { width: 350px; font-size: 14px; padding: 12px 14px 14px; }
+.brand { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font: 700 14px/1 var(--display); color: var(--quantum); }
+main { display: flex; flex-direction: column; gap: 8px; }
+/* Before it is drawn: Chrome opens it no smaller than most of its states. */
+main:empty { min-height: 120px; }
+h1 { font-size: 17px; font-weight: 650; line-height: 1.25; }
+ul { margin: 0; padding-left: 18px; }
+a { color: var(--quantum); font-size: 13px; }
+.primary { padding: 10px 14px; font-weight: 650; color: var(--on-forge); background: var(--forge); border-color: var(--forge); }
+.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--forge) 85%, white); }
+footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.login { font-weight: 600; overflow-wrap: anywhere; }
+.quiet { padding: 4px 10px; font-size: 13px; color: var(--muted); background: transparent; }
+.choices { display: flex; gap: 8px; margin-top: 12px; }
+.choices select { flex: 1; min-width: 0; padding: 4px 6px; font: inherit; font-size: 13px; color: var(--muted); background: var(--sunken); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }

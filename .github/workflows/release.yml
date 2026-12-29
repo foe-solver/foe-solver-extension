@@ -1,0 +1,28 @@
+# A tag `v1.2.3` of the manifest's version: the extension is built from the sources of the tag and put into a release, as a
+# zip to unpack and load into Chrome.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: The tag is of the manifest's version
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./extension/manifest.json').version")"
+      - run: npm ci
+      - run: npm run build
+      - name: Zip
+        run: |
+          mv target/extension foe-solver
+          zip -qrX "foe-solver-$GITHUB_REF_NAME.zip" foe-solver
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "foe-solver-$GITHUB_REF_NAME.zip" --title "FoE Solver ${GITHUB_REF_NAME#v}" --notes "Unpack the zip and load the \`foe-solver\` folder into Chrome, see the README. Распакуйте архив и загрузите папку \`foe-solver\` в Chrome, подробно в README.ru.md."

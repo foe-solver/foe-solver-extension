@@ -1,0 +1,5 @@
+{
+  "name": { "message": "FoE Solver" },
+  "description": { "message": "Hints and a forecast for the quantum settlement of Forge of Empires, from your own city." },
+  "open": { "message": "Show the plan over the game" }
+}

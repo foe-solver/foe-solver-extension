@@ -1,0 +1,27 @@
+/* The site's night desk (server/web/style.css), for the window over the game and the menu: violet for quanta, amber for
+   what to do now; light or dark by `data-theme` (theme.js). */
+:root {
+  color-scheme: dark;
+  --bg: #121a29; --sunken: #0d1420; --card: #1a2436; --raised: #24304a; --line: #2b3852;
+  --text: #e6ebf4; --muted: #9aa6bd; --quantum: #a596ff; --forge: #f4a73b; --on-forge: #2a1600; --ok: #3fcf8e; --warn: #f0b44c;
+  --display: "Unbounded", "Golos Text", system-ui, sans-serif;
+  font: 15px/1.4 "Golos Text", system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff; --sunken: #f6f8fb; --card: #ffffff; --raised: #e6eaf2; --line: #d7dde8;
+  --text: #172033; --muted: #5b677d; --quantum: #5a45d6; --forge: #b5650a; --on-forge: #ffffff; --ok: #118656; --warn: #9a6200;
+}
+* { box-sizing: border-box; }
+body, h1, h2, p { margin: 0; }
+/* Chrome gives an extension's page a small font of its own. */
+body { font: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--quantum); outline-offset: 2px; }
+button { font: inherit; color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+button:hover:not(:disabled) { background: color-mix(in srgb, var(--raised) 82%, var(--text)); }
+button:disabled { opacity: .35; cursor: default; }
+.aside { color: var(--muted); font-size: 13px; }
+.note { color: var(--warn); font-size: 13px; }

@@ -1,0 +1,5 @@
+{
+  "name": { "message": "FoE Solver" },
+  "description": { "message": "Подсказки и прогноз для квантового поселения Forge of Empires по вашему настоящему городу." },
+  "open": { "message": "Показать план поверх игры" }
+}
