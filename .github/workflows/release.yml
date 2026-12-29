@@ -25,4 +25,13 @@ jobs:
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "foe-solver-$GITHUB_REF_NAME.zip" --title "FoE Solver ${GITHUB_REF_NAME#v}" --notes "Unpack the zip and load the \`foe-solver\` folder into Chrome, see the README. Распакуйте архив и загрузите папку \`foe-solver\` в Chrome, подробно в README.ru.md."
+        run: |
+          page="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main"
+          cat > notes.md <<END
+          Распакуйте архив и загрузите папку \`foe-solver\` в Chrome. [Подробно по шагам]($page/README.ru.md#установка)
+
+          ---
+
+          Unpack the zip and load the \`foe-solver\` folder into Chrome. [Step by step]($page/README.md#installation)
+          END
+          gh release create "$GITHUB_REF_NAME" "foe-solver-$GITHUB_REF_NAME.zip" --title "FoE Solver ${GITHUB_REF_NAME#v}" --notes-file notes.md
