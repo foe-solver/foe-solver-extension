@@ -13,13 +13,18 @@ The extension only reads. It does nothing in the game and sends nothing to its s
 
 ## Installation
 
-The extension is still in review at the Chrome Web Store. Until then you can install it from here. You need Chrome 116 or later on a computer.
+You need Chrome 116 or later on a computer.
+
+1. Install the extension [from the Chrome Web Store](https://chromewebstore.google.com/detail/foe-solver/aoohehenikhhdfhbmgmabkalpkmidpdp).
+2. Click the extension's icon and choose "Agree and connect". You need a free account on foesolver.com.
+3. Reload the game's page, enter the quantum settlement and press Alt+K.
+
+### Without the store
 
 1. From the [latest release](../../releases/latest) download `foe-solver-v….zip` and unpack it. Put the `foe-solver` folder where it will stay: Chrome runs the extension right from it.
 2. Open `chrome://extensions` and turn on "Developer mode" at the top right.
 3. Press "Load unpacked" and choose the `foe-solver` folder.
-4. Click the extension's icon and choose "Agree and connect". You need a free account on foesolver.com.
-5. Reload the game's page, enter the quantum settlement and press Alt+K.
+4. Connect it as in steps 2 and 3 above.
 
 **Updating.** An extension installed this way does not update itself. Download the new release, replace what is in the folder, press the reload button on the extension's card in `chrome://extensions` and reload the game's page.
 
