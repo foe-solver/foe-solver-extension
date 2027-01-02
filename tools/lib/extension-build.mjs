@@ -39,13 +39,16 @@ export const taken = language => text(read(WEB, language).filter(([key]) => TAKE
 /** The extension's dictionary: its own and what it takes of the page's. */
 export const dictionary = language => text(read(FROM, language)) + taken(language);
 
-/** What an import of a text gives: a dictionary (`.ftl`) or a sheet (`.css`). */
-export const textOf = file => (file.endsWith('.ftl') ? dictionary(path.basename(file, '.ftl')) : fs.readFileSync(file, 'utf8'));
+/** What an import that is no script gives: a dictionary (`.ftl`), a sheet (`.css`), a picture (`.webp`) as an address of itself. */
+export function textOf(file) {
+  if (file.endsWith('.ftl')) return dictionary(path.basename(file, '.ftl'));
+  return file.endsWith('.webp') ? `data:image/webp;base64,${fs.readFileSync(file, 'base64')}` : fs.readFileSync(file, 'utf8');
+}
 
 const texts = site => ({
   name: 'texts',
   setup(builder) {
-    builder.onLoad({ filter: /\.(ftl|css)$/ }, ({ path: file }) => ({ contents: textOf(file), loader: 'text' }));
+    builder.onLoad({ filter: /\.(ftl|css|webp)$/ }, ({ path: file }) => ({ contents: textOf(file), loader: 'text' }));
     builder.onLoad({ filter: /[\\/]extension[\\/]config\.js$/ }, ({ path: file }) => ({ contents: fs.readFileSync(file, 'utf8').replace(SITE, site) }));
   },
 });

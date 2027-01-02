@@ -7,6 +7,10 @@ main:empty { min-height: 120px; }
 h1 { font-size: 17px; font-weight: 650; line-height: 1.25; }
 ul { margin: 0; padding-left: 18px; }
 a { color: var(--quantum); font-size: 13px; }
+.next { display: flex; flex-direction: column; gap: 6px; padding: 9px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.line { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.line .icon { width: 22px; height: 22px; margin: 0; }
+.line .aside { margin-left: 8px; font-weight: 400; }
 .primary { padding: 10px 14px; font-weight: 650; color: var(--on-forge); background: var(--forge); border-color: var(--forge); }
 .primary:hover:not(:disabled) { background: color-mix(in srgb, var(--forge) 85%, white); }
 footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }

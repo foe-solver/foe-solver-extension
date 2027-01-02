@@ -139,8 +139,6 @@ export function setServerClock(seasonStart) {
   serverOffset = ahead <= -720 ? ahead + 1440 : ahead;
   return serverOffset !== before;
 }
-/** The weekdays as the page's markup names them (`data-server-clock="thu 08:00"`). */
-const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const pad = n => String(n).padStart(2, '0');
 /** The player's time zone's offset from UTC now, minutes. */
 export const zoneOffset = () => -new Date().getTimezoneOffset();
@@ -160,19 +158,6 @@ export function serverMoment({ weekday, clock }, offset = zoneOffset()) {
 }
 /** A clock of the server's day «23:59» in the player's time zone («03:59» at UTC+7). */
 export const localHour = (hhmm, offset = zoneOffset()) => shift(0, +hhmm.slice(0, 2), +hhmm.slice(3, 5), offset).clock;
-/** The page's fixed server clocks (`data-server-clock="23:59"` or `"thu 08:00"`) in the player's time zone and
- * language. */
-export function localizeClocks(root = document, offset = zoneOffset()) {
-  for (const e of root.querySelectorAll('[data-server-clock]')) {
-    const [first, second] = e.dataset.serverClock.split(' ');
-    if (!second) {
-      e.textContent = localHour(first, offset);
-      continue;
-    }
-    const at = shift(DAYS.indexOf(first), +second.slice(0, 2), +second.slice(3, 5), offset);
-    e.textContent = `${weekdayName(at.day)} ${at.clock}`;
-  }
-}
 /** A moment (unix seconds) as «вт 04:06» («Tue 04:06») in the browser's time zone. */
 export function clockAt(unix) {
   const d = new Date(unix * 1000);

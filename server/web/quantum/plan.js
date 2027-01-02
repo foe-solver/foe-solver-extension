@@ -1,6 +1,6 @@
 // City plans: the model's frames (blocks + entities) on a canvas, and the colours and legend every city plan shares.
-// A plan is drawn turned 90° clockwise, as the game's x and y run; the land not open at the start is numbered on it
-// (`landNumber`), and the logs name a bought block by that number.
+// A plan is drawn turned 90° clockwise, as the game's x and y run; the land not open at the start has numbers
+// (`landNumber`): the logs name a bought block by its own.
 import { el } from '../lib.js';
 import { t } from '../i18n.js';
 
@@ -17,10 +17,14 @@ for (let bx = 0, n = 0; bx < 7; bx++) {
   for (let by = 6; by >= 0; by--) if (LAND[by][bx] === '.') NUMBERS.set(`${bx},${by}`, ++n);
 }
 
+const START_LINE = '#fff';
+
+/** The block of a game tile, «bx,by». */
+const blockOf = ({ x, y }) => `${Math.floor((x - GRID.x0) / GRID.block)},${Math.floor((y - GRID.y0) / GRID.block)}`;
+
 /** Our number of the block at a game tile (x, y); null: open at the start, none or off the land. */
 export function landNumber(x, y) {
-  const bx = Math.floor((x - GRID.x0) / GRID.block), by = Math.floor((y - GRID.y0) / GRID.block);
-  return NUMBERS.get(`${bx},${by}`) ?? null;
+  return NUMBERS.get(blockOf({ x, y })) ?? null;
 }
 
 /** The canvas `width` × `height` px on the page, drawn at the screen's own density: a phone blurred the lines and the
@@ -42,8 +46,32 @@ export function turn(ctx, size) {
   ctx.rotate(Math.PI / 2);
 }
 
-/** The numbers of the land to buy over a plan turned clockwise. */
-function drawNumbers(ctx, cell) {
+/** The line round the land open at the start, on a plan turned with its context: dark under light, seen on any colour. */
+function outlineStart(ctx, cell) {
+  const side = GRID.block * cell, open = (bx, by) => LAND[by]?.[bx] === 'S';
+  ctx.beginPath();
+  for (let by = 0; by < 7; by++) {
+    for (let bx = 0; bx < 7; bx++) {
+      if (!open(bx, by)) continue;
+      const [x, y] = [bx * side, by * side];
+      for (const [dx, dy, from, to] of [[-1, 0, [x, y], [x, y + side]], [1, 0, [x + side, y], [x + side, y + side]],
+        [0, -1, [x, y], [x + side, y]], [0, 1, [x, y + side], [x + side, y + side]]]) {
+        if (open(bx + dx, by + dy)) continue;
+        ctx.moveTo(...from);
+        ctx.lineTo(...to);
+      }
+    }
+  }
+  ctx.lineCap = 'round';
+  for (const [colour, width] of [['rgba(0,0,0,.6)', 5], [START_LINE, 2]]) {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+}
+
+/** The numbers of the land to buy over a plan turned clockwise: those of `keys` («bx,by»). */
+function drawNumbers(ctx, cell, keys) {
   const height = GRID.size * cell;
   ctx.save();
   ctx.font = `600 ${Math.max(10, Math.round(cell * 1.4))}px system-ui, sans-serif`;
@@ -55,6 +83,7 @@ function drawNumbers(ctx, cell) {
   ctx.lineJoin = 'round';
   ctx.fillStyle = '#fff';
   for (const [key, n] of NUMBERS) {
+    if (!keys.has(key)) continue;
     const [bx, by] = key.split(',').map(Number);
     // The block's centre in tiles, then turned: (x, y) → (height − y, x).
     const cx = (bx + 0.5) * GRID.block * cell, cy = (by + 0.5) * GRID.block * cell;
@@ -163,7 +192,8 @@ const rushes = e => (e.rushed === 'both' ? ['construction', 'production'] : e.ru
 /**
  * A model frame (or a start plan): `blocks` (7 rows: S/X open, I impediment, . locked, B none) and `entities`
  * ({type, name, x, y, w, h, kind, buildingType, state}); `lockedImpediments` ({type, x, y, w, h}): on the land to buy.
- * `numbers`: whether the land to buy is numbered; `density`: pixels drawn a pixel of the page's (the screen's own).
+ * `numbers`: all the land to buy numbered, or none (false), or only the blocks of a list `[{x, y}]` — the land open at the
+ * start is then outlined; `density`: pixels drawn a pixel of the page's (the screen's own).
  */
 export function drawFrame(canvas, legendBox, frame, { cell = 16, numbers = true, density } = {}) {
   const size = GRID.size * cell;
@@ -206,13 +236,16 @@ export function drawFrame(canvas, legendBox, frame, { cell = 16, numbers = true,
     c.n++;
     counts.set(key, c);
   }
+  const listed = Array.isArray(numbers);
+  if (listed) outlineStart(ctx, cell);
   ctx.restore();
-  // Over everything: the numbers of the land to buy.
-  if (numbers) drawNumbers(ctx, cell);
+  // Over everything: the numbers.
+  if (numbers) drawNumbers(ctx, cell, new Set(listed ? numbers.map(blockOf) : NUMBERS.keys()));
   // The legend: the buildings, the impediments, then what the land is (2026-12-25, player).
   const items = [...counts.values()].sort((a, b) => a.rank - b.rank || b.n - a.n).map(c => [c.colour, `${c.name} ×${c.n}`]);
   items.push(...['free', 'locked', 'blocked'].map(k => [kindColour(k), t(`plan-kind-${k}`)]));
   legend(legendBox, items);
+  if (listed) legendBox.append(el('span', {}, el('i', { class: 'start-land' }), t('plan-start-land')));
   for (const [kind, r] of Object.entries(RUSHED)) {
     if ((frame.entities ?? []).some(e => rushes(e).includes(kind))) legendBox.append(el('span', {}, el('i', { style: `background:transparent;outline:4px solid ${r.colour};outline-offset:-4px` }), r.label));
   }

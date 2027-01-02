@@ -55,6 +55,8 @@ Write to [Issues](../../issues) or to foesolver@gmail.com. Issues are public: do
 
 [GPL-3.0](LICENSE). You may use, change and share the code; changed versions are shared under the same license, with their sources. The license gives no rights to the name "FoE Solver" and the icon: name your version differently.
 
+The pictures of the game (`server/web/pictures`, `extension/pictures`) belong to InnoGames GmbH and are not covered by this license.
+
 Inside: [Fluent](https://github.com/projectfluent/fluent.js) (Apache-2.0), the fonts Golos Text and Unbounded (OFL 1.1).
 
 FoE Solver is made by players and is not affiliated with InnoGames, the publisher of Forge of Empires.

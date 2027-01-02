@@ -55,6 +55,8 @@ npm run build
 
 [GPL-3.0](LICENSE). Код можно использовать, менять и распространять; изменённые версии распространяются под той же лицензией и с исходниками. На имя «FoE Solver» и значок лицензия прав не даёт: назовите свою версию иначе.
 
+Картинки из игры (`server/web/pictures`, `extension/pictures`) принадлежат InnoGames GmbH, лицензия на них не распространяется.
+
 Внутри: [Fluent](https://github.com/projectfluent/fluent.js) (Apache-2.0), шрифты Golos Text и Unbounded (OFL 1.1).
 
 FoE Solver сделан игроками и не связан с InnoGames, издателем Forge of Empires.

@@ -27,6 +27,8 @@ const LONGEST_PAUSE_MS = 20_000;
 const ANSWER_MS = 20_000;
 /** The window's view: the server keeps the question up to 25 s until there is something new. */
 const VIEW_MS = 29_000;
+/** The menu waits for the plan this many answers at most. */
+const NEXT_TRIES = 3;
 /** The pages of a world just opened are waited for this long to hand over what they held. */
 const HAND_MS = 3000;
 /** What the server takes: exchanges in a batch, and their bytes (1 MiB with the rest of the batch). */
@@ -346,6 +348,20 @@ export function install(chrome) {
     return look({ world, tab }, since, closed);
   }
 
+  /** What the menu tells of the next harvest in `world`: the server's view once there is a plan; null: it is not known. Asked as
+   * a window asks: the first answer may be from before the plan is made. */
+  async function next(world) {
+    const closed = new AbortController();
+    let since = null;
+    for (let i = 0; i < NEXT_TRIES; i++) {
+      const view = await look({ world }, since, closed.signal);
+      if (view.need || view.version === undefined) return null;
+      if (view.at) return view;
+      since = view.version;
+    }
+    return null;
+  }
+
   /** The theme or the language chosen in the menu (`{theme}`, null: the system's; `{lang}`): kept, and told to the games
    * open. */
   async function choose({ theme, lang }) {
@@ -372,6 +388,10 @@ export function install(chrome) {
   runtime.onMessage.addListener((message, sender, answer) => {
     if (message.type === 'fonts') {
       fonts().then(answer, () => answer());
+      return true;
+    }
+    if (message.type === 'next' && !sender.tab) {
+      next(message.world).then(answer, err => { console.error(err); answer(null); });
       return true;
     }
     if (message.type === 'theme') {

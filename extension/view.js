@@ -5,25 +5,18 @@
 import { lang, render, t, useTexts } from '../server/web/i18n.js';
 import { clockAt, el, number } from '../server/web/lib.js';
 import { entityColour } from '../server/web/quantum/plan.js';
+import { icon, stepIcon } from './icons.js';
 import en from './locales/en.ftl';
 import ru from './locales/ru.ftl';
 import { MOST_ARROWS, drawStep } from './plan.js';
 import { momentOf } from './reminder.js';
+import { lasting } from './time.js';
 import { EMPTY, follow, move, shown } from './trail.js';
 
 /** How often the time left is told anew. */
 const TICK_MS = 10_000;
 /** The colours of a step on the plan: to make now, to wait for now, made, ahead (window.css has the same). */
 const COLOURS = { now: '#f4a73b', wait: '#a596ff', done: '#3fcf8e', ahead: '#a596ff' };
-
-/** A time ahead in hours and minutes: an hour and more to the nearest minute (ten hours to ripen are recorded as 36 000.27 s),
- * less with a begun minute as a whole one, never 0 before the moment. No part of 0 is told. */
-export function lasting(seconds) {
-  const minutes = seconds < 3600 ? Math.ceil(seconds / 60) : Math.round(seconds / 60);
-  const [h, m] = [Math.floor(minutes / 60), minutes % 60];
-  if (!h) return t('window-minutes', { m });
-  return m ? t('window-hours', { h, m }) : t('window-hours-whole', { h });
-}
 
 /** Puts `children` into `node` unless the same are there: what is read aloud is not read again, a button keeps its focus. */
 function fill(node, ...children) {
@@ -91,12 +84,16 @@ export function openView(win, { ask: askWorker }) {
   const toNow = el('button', { class: 'now', onclick: () => { trail = { ...trail, picked: null }; drawTrail(); } });
   const place = box('div', 'place', said, toNow);
   const nav = box('nav', 'steps', back, place, next);
-  const totals = el('dl', { class: 'totals' });
+  const season = box('p', 'season');
+  const totals = box('div', 'totals');
+  const rest = el('dl', { class: 'rest' });
+  const restName = el('summary');
+  const restBox = el('details', {}, restName, rest);
   const forecast = box('footer', 'forecast');
   const world = box('p', 'aside world');
   const step = box('section', 'step', strayed, what, hint, map, nav);
   const key = el('details', {}, colours, legend);
-  const main = box('main', '', head, notice, bar, remind, step, box('div', 'more', totals, forecast, key, world));
+  const main = box('main', '', season, head, notice, bar, remind, step, box('div', 'more', totals, restBox, forecast, key, world));
   doc.body.replaceChildren(alert, ask, main);
 
   const now = () => Date.now() / 1000;
@@ -139,10 +136,10 @@ export function openView(win, { ask: askWorker }) {
     const at = () => clockAt(view.wait.at);
     const count = box('p', 'count', t('window-done', { done, total }));
     const lines = !view.steps.length ? [box('p', 'message', view.error ? render(view.error) : t('window-no-steps'))]
-      : pause() ? [count, box('p', 'left', pauseSaid(pause()))]
+      : pause() ? [count, box('p', 'left', icon('time'), pauseSaid(pause()))]
       : !seconds ? [done ? count : box('p', 'due', t('window-due'))]
         : done ? [count, box('p', 'aside', t('window-rest', { at: at(), left: lasting(seconds) }))]
-          : [box('p', 'when', t('window-wait', { left: lasting(seconds) })),
+          : [box('p', 'when', icon('time'), t('window-wait', { left: lasting(seconds) })),
             box('p', 'aside', t(view.wait.reason === 'ready' ? 'window-wait-ready' : 'window-wait-schedule', { at: at() }))];
     fill(head, ...lines);
   }
@@ -205,7 +202,7 @@ export function openView(win, { ask: askWorker }) {
     const state = stateOf(one);
     step.className = `step ${state}`;
     const type = typeOf(one);
-    fill(what, ...(type ? [el('i', { style: `background:${entityColour({ type })}` })] : []), wordsOf(one));
+    fill(what, ...stepIcon(one.label), ...(type ? [el('i', { style: `background:${entityColour({ type })}` })] : []), wordsOf(one));
     const told = hintOf(one, state);
     hint.hidden = !told;
     fill(hint, told ? t(told) : '');
@@ -241,36 +238,43 @@ export function openView(win, { ask: askWorker }) {
     bar.setAttribute('aria-label', t('window-done', { done: view.done, total: view.total }));
   }
 
-  /** The season's numbers beside the QA city that stands. */
+  /** The season's numbers beside the QA city that stands: those looked at most as tiles, the rest under «More». */
   function drawTotals() {
     const of = view.totals;
-    totals.hidden = !of;
+    for (const node of [totals, restBox]) node.hidden = !of;
     if (!of) return;
     const { qa, resources } = city.frame;
-    const row = (name, value) => [el('dt', {}, t(name)), el('dd', {}, value)];
+    const tile = (name, key, value, more) => box('div', 'tile', box('span', 'name', icon(name), t(key)), el('strong', {}, value), ...(more ? [box('span', 'aside', more)] : []));
+    const row = (name, key, value) => [el('dt', {}, icon(name), t(key)), el('dd', {}, value)];
     const full = view.at + (qa.capacity - resources.qa) / qa.perHour * 3600;
-    const count = (name, n) => (n ? row(name, number(n)) : []);
     fill(totals,
-      ...(of.ends > now() ? row('window-ends', lasting(of.ends - now())) : []),
-      ...(of.points === null ? [] : row('window-points', number(of.points))),
-      ...row('window-qa', t('window-qa-of', { qa: number(resources.qa), most: number(qa.capacity) })),
-      ...row('window-qa-hour', number(qa.perHour)),
-      ...(full > now() && full < of.ends ? row('window-qa-full', clockAt(full)) : []),
-      ...count('window-fights', of.fights),
-      ...count('window-donations', of.donations),
-      ...count('window-shards-got', of.shards?.[0]),
-      ...count('window-shards-spent', of.shards?.[1]),
+      ...(of.points === null ? [] : [tile('points', 'window-points', number(of.points))]),
+      tile('qaCapacity', 'window-qa', number(resources.qa), t('window-qa-of', { most: number(qa.capacity) })),
+      ...(of.fights ? [tile('fights', 'window-fights', number(of.fights))] : []),
+      ...(of.donations ? [tile('donations', 'window-donations', number(of.donations))] : []),
+    );
+    /** The shards got or spent; an estimate is told as one. */
+    const shards = (key, i) => (of.shards?.[i] ? row('shards', key, `${of.about?.[i] ? '≈\u00a0' : ''}${number(of.shards[i])}`) : []);
+    fill(rest,
+      ...(of.ends > now() ? row('time', 'window-ends', lasting(of.ends - now())) : []),
+      ...row('qaPerHour', 'window-qa-hour', number(qa.perHour)),
+      ...(full > now() && full < of.ends ? row('qaCapacity', 'window-qa-full', clockAt(full)) : []),
+      ...shards('window-shards-got', 0),
+      ...shards('window-shards-spent', 1),
     );
   }
 
+  /** The season's points in sight at once, how they are made up of under the plan. */
   function drawForecast() {
-    const { forecast: season, strategy } = view;
-    forecast.hidden = !season;
-    if (!season) return;
+    const { forecast: told, strategy } = view;
+    for (const node of [season, forecast]) node.hidden = !told;
+    if (!told) return;
+    // A name the player gave says by itself nothing of what it is: «3» (player, 2026-12-30).
+    const by = strategy?.key === 'strategy-own' ? t('window-strategy-own', strategy.args) : render(strategy);
+    fill(season, icon('points'), el('strong', {}, number(told.progress)), box('span', 'aside', t('window-forecast')));
     fill(forecast,
-      el('p', { class: 'season' }, el('span', {}, t('window-forecast')), el('strong', {}, number(season.progress))),
-      el('p', { class: 'aside' }, season.left === season.progress ? render(strategy) : t('window-forecast-left', { left: number(season.left), strategy: render(strategy) })),
-      ...(season.note ? [el('p', { class: 'note' }, render(season.note))] : []),
+      el('p', { class: 'aside' }, told.left === told.progress ? by : t('window-forecast-left', { left: number(told.left), strategy: by })),
+      ...(told.note ? [el('p', { class: 'note' }, render(told.note))] : []),
     );
   }
 
@@ -279,6 +283,7 @@ export function openView(win, { ask: askWorker }) {
     doc.title = t('window-title');
     drawAsk();
     fill(colours, t('window-colours'));
+    fill(restName, t('window-more'));
     back.title = t('window-back');
     next.title = t('window-next');
     back.setAttribute('aria-label', back.title);
@@ -291,7 +296,7 @@ export function openView(win, { ask: askWorker }) {
     key.hidden = empty || !(trail.left.length || city);
     if (empty) {
       fill(head, box('p', 'when wait', t('window-counting')));
-      for (const node of [notice, remind, bar, step, totals, forecast]) node.hidden = true;
+      for (const node of [season, notice, remind, bar, step, totals, restBox, forecast]) node.hidden = true;
       return;
     }
     drawHead();

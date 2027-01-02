@@ -23,5 +23,6 @@ body { font: inherit; }
 button { font: inherit; color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 button:hover:not(:disabled) { background: color-mix(in srgb, var(--raised) 82%, var(--text)); }
 button:disabled { opacity: .35; cursor: default; }
+.icon { flex: none; width: 1.3em; height: 1.3em; margin-right: .35em; object-fit: contain; vertical-align: -.3em; }
 .aside { color: var(--muted); font-size: 13px; }
 .note { color: var(--warn); font-size: 13px; }

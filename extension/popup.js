@@ -1,13 +1,15 @@
 // The extension's menu: whether the browser is connected to an account and the game is seen, and the way to the window
 // over the game.
-import { el, clockAt } from '../server/web/lib.js';
-import { LANGS, lang, pickLang, t, useTexts } from '../server/web/i18n.js';
+import { clockAt, el, number } from '../server/web/lib.js';
+import { LANGS, lang, pickLang, render, t, useTexts } from '../server/web/i18n.js';
 import { AGREEMENT, SITE } from './config.js';
 import { addFonts } from './fonts.js';
 import { findGame, isLate, showGame, titleOf } from './game.js';
+import { icon } from './icons.js';
 import en from './locales/en.ftl';
 import ru from './locales/ru.ftl';
 import { dress } from './theme.js';
+import { lasting } from './time.js';
 
 export async function show({ runtime, storage: { local, session }, tabs, windows, commands }, win) {
   const doc = win.document;
@@ -16,6 +18,30 @@ export async function show({ runtime, storage: { local, session }, tabs, windows
   const { shortcut } = (await commands.getAll()).find(c => c.name === 'open-window');
   /** What went wrong with the last press: a key of the dictionaries. */
   let failed = null;
+
+  /** The server's view of the world the menu tells of ({world, view}): asked for once the menu is open, null till it comes. */
+  let plan = null;
+
+  /** Asks for the next harvest of `world`, once for a reading of its city. */
+  async function askNext(world, sentAt) {
+    if (plan?.world === world && plan.sentAt === sentAt) return;
+    // What is shown stays till the newer one comes.
+    plan = { world, sentAt, view: plan?.world === world ? plan.view : null };
+    const mine = plan;
+    mine.view = await runtime.sendMessage({ type: 'next', world }).catch(() => null) ?? null;
+    if (plan === mine && mine.view) await draw();
+  }
+
+  /** When the next harvest is, or how far the one going on is, and what the season is to come to. */
+  function toNext({ steps = [], wait, done, total, error, forecast }) {
+    const now = Date.now() / 1000;
+    const left = (wait?.at ?? 0) - now;
+    const line = (picture, text, more) => el('p', { class: 'line' }, icon(picture), el('span', {}, text, ...(more ? [el('span', { class: 'aside' }, more)] : [])));
+    const harvest = !steps.length ? error && line('harvest', render(error))
+      : done ? line('harvest', t('menu-next-going', { done, total }))
+        : left > 0 ? line('time', t('window-wait', { left: lasting(left) }), clockAt(wait.at)) : line('harvest', t('window-due'));
+    return [el('section', { class: 'next' }, harvest, forecast && line('points', number(forecast.progress), t('window-forecast')))];
+  }
 
   /** Opens the window from the game's tab. The message goes at once: it carries the press. */
   async function open(game) {
@@ -106,7 +132,9 @@ export async function show({ runtime, storage: { local, session }, tabs, windows
     const several = Object.keys({ ...worlds, [world]: status }).length > 1;
     // What was read a moment ago changes under the keyboard: it stays on its button.
     const held = main.contains(doc.activeElement) ? doc.activeElement.textContent : null;
+    const known = !need && plan?.world === world ? plan.view : null;
     main.replaceChildren(
+      ...(known ? toNext(known) : []),
       ...toGame({ game, here, need }),
       ...(failed ? [el('p', { class: 'note', role: 'status' }, t(failed))] : []),
       el('footer', {},
@@ -114,6 +142,7 @@ export async function show({ runtime, storage: { local, session }, tabs, windows
           ...(several ? [el('p', { class: 'aside' }, titleOf(world, worlds))] : []), ...(said ? [el('p', { class: 'aside' }, said)] : [])),
         el('button', { class: 'quiet', onclick: disconnect }, t('menu-disconnect'))),
     );
+    if (!need && status.sentAt) askNext(world, status.sentAt);
     if (held) [...main.querySelectorAll('button')].find(button => button.textContent === held)?.focus();
   }
 
